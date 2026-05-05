@@ -12,6 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BookTimeRouteImport } from './routes/book.time'
+import { Route as BookSuccessRouteImport } from './routes/book.success'
+import { Route as BookDepartmentRouteImport } from './routes/book.department'
+import { Route as BookDateRouteImport } from './routes/book.date'
+import { Route as BookConfirmRouteImport } from './routes/book.confirm'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -28,35 +33,105 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookTimeRoute = BookTimeRouteImport.update({
+  id: '/book/time',
+  path: '/book/time',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookSuccessRoute = BookSuccessRouteImport.update({
+  id: '/book/success',
+  path: '/book/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookDepartmentRoute = BookDepartmentRouteImport.update({
+  id: '/book/department',
+  path: '/book/department',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookDateRoute = BookDateRouteImport.update({
+  id: '/book/date',
+  path: '/book/date',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookConfirmRoute = BookConfirmRouteImport.update({
+  id: '/book/confirm',
+  path: '/book/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/book/confirm': typeof BookConfirmRoute
+  '/book/date': typeof BookDateRoute
+  '/book/department': typeof BookDepartmentRoute
+  '/book/success': typeof BookSuccessRoute
+  '/book/time': typeof BookTimeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/book/confirm': typeof BookConfirmRoute
+  '/book/date': typeof BookDateRoute
+  '/book/department': typeof BookDepartmentRoute
+  '/book/success': typeof BookSuccessRoute
+  '/book/time': typeof BookTimeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/book/confirm': typeof BookConfirmRoute
+  '/book/date': typeof BookDateRoute
+  '/book/department': typeof BookDepartmentRoute
+  '/book/success': typeof BookSuccessRoute
+  '/book/time': typeof BookTimeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dashboard' | '/login'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/book/confirm'
+    | '/book/date'
+    | '/book/department'
+    | '/book/success'
+    | '/book/time'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/login'
-  id: '__root__' | '/' | '/dashboard' | '/login'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/book/confirm'
+    | '/book/date'
+    | '/book/department'
+    | '/book/success'
+    | '/book/time'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/book/confirm'
+    | '/book/date'
+    | '/book/department'
+    | '/book/success'
+    | '/book/time'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
+  BookConfirmRoute: typeof BookConfirmRoute
+  BookDateRoute: typeof BookDateRoute
+  BookDepartmentRoute: typeof BookDepartmentRoute
+  BookSuccessRoute: typeof BookSuccessRoute
+  BookTimeRoute: typeof BookTimeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +157,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/book/time': {
+      id: '/book/time'
+      path: '/book/time'
+      fullPath: '/book/time'
+      preLoaderRoute: typeof BookTimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book/success': {
+      id: '/book/success'
+      path: '/book/success'
+      fullPath: '/book/success'
+      preLoaderRoute: typeof BookSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book/department': {
+      id: '/book/department'
+      path: '/book/department'
+      fullPath: '/book/department'
+      preLoaderRoute: typeof BookDepartmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book/date': {
+      id: '/book/date'
+      path: '/book/date'
+      fullPath: '/book/date'
+      preLoaderRoute: typeof BookDateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book/confirm': {
+      id: '/book/confirm'
+      path: '/book/confirm'
+      fullPath: '/book/confirm'
+      preLoaderRoute: typeof BookConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +199,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
+  BookConfirmRoute: BookConfirmRoute,
+  BookDateRoute: BookDateRoute,
+  BookDepartmentRoute: BookDepartmentRoute,
+  BookSuccessRoute: BookSuccessRoute,
+  BookTimeRoute: BookTimeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
