@@ -9,8 +9,14 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as PreparationRouteImport } from './routes/preparation'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as AppointmentDayRouteImport } from './routes/appointment-day'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BookTimeRouteImport } from './routes/book.time'
 import { Route as BookSuccessRouteImport } from './routes/book.success'
@@ -18,14 +24,44 @@ import { Route as BookDepartmentRouteImport } from './routes/book.department'
 import { Route as BookDateRouteImport } from './routes/book.date'
 import { Route as BookConfirmRouteImport } from './routes/book.confirm'
 
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreparationRoute = PreparationRouteImport.update({
+  id: '/preparation',
+  path: '/preparation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppointmentDayRoute = AppointmentDayRouteImport.update({
+  id: '/appointment-day',
+  path: '/appointment-day',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -61,8 +97,14 @@ const BookConfirmRoute = BookConfirmRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/appointment-day': typeof AppointmentDayRoute
   '/dashboard': typeof DashboardRoute
+  '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
+  '/preparation': typeof PreparationRoute
+  '/settings': typeof SettingsRoute
   '/book/confirm': typeof BookConfirmRoute
   '/book/date': typeof BookDateRoute
   '/book/department': typeof BookDepartmentRoute
@@ -71,8 +113,14 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/appointment-day': typeof AppointmentDayRoute
   '/dashboard': typeof DashboardRoute
+  '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
+  '/preparation': typeof PreparationRoute
+  '/settings': typeof SettingsRoute
   '/book/confirm': typeof BookConfirmRoute
   '/book/date': typeof BookDateRoute
   '/book/department': typeof BookDepartmentRoute
@@ -82,8 +130,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/appointment-day': typeof AppointmentDayRoute
   '/dashboard': typeof DashboardRoute
+  '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
+  '/preparation': typeof PreparationRoute
+  '/settings': typeof SettingsRoute
   '/book/confirm': typeof BookConfirmRoute
   '/book/date': typeof BookDateRoute
   '/book/department': typeof BookDepartmentRoute
@@ -94,8 +148,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
+    | '/appointment-day'
     | '/dashboard'
+    | '/help'
     | '/login'
+    | '/notifications'
+    | '/preparation'
+    | '/settings'
     | '/book/confirm'
     | '/book/date'
     | '/book/department'
@@ -104,8 +164,14 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
+    | '/appointment-day'
     | '/dashboard'
+    | '/help'
     | '/login'
+    | '/notifications'
+    | '/preparation'
+    | '/settings'
     | '/book/confirm'
     | '/book/date'
     | '/book/department'
@@ -114,8 +180,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
+    | '/appointment-day'
     | '/dashboard'
+    | '/help'
     | '/login'
+    | '/notifications'
+    | '/preparation'
+    | '/settings'
     | '/book/confirm'
     | '/book/date'
     | '/book/department'
@@ -125,8 +197,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  AppointmentDayRoute: typeof AppointmentDayRoute
   DashboardRoute: typeof DashboardRoute
+  HelpRoute: typeof HelpRoute
   LoginRoute: typeof LoginRoute
+  NotificationsRoute: typeof NotificationsRoute
+  PreparationRoute: typeof PreparationRoute
+  SettingsRoute: typeof SettingsRoute
   BookConfirmRoute: typeof BookConfirmRoute
   BookDateRoute: typeof BookDateRoute
   BookDepartmentRoute: typeof BookDepartmentRoute
@@ -136,6 +214,27 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preparation': {
+      id: '/preparation'
+      path: '/preparation'
+      fullPath: '/preparation'
+      preLoaderRoute: typeof PreparationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -143,11 +242,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/appointment-day': {
+      id: '/appointment-day'
+      path: '/appointment-day'
+      fullPath: '/appointment-day'
+      preLoaderRoute: typeof AppointmentDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -197,8 +317,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  AppointmentDayRoute: AppointmentDayRoute,
   DashboardRoute: DashboardRoute,
+  HelpRoute: HelpRoute,
   LoginRoute: LoginRoute,
+  NotificationsRoute: NotificationsRoute,
+  PreparationRoute: PreparationRoute,
+  SettingsRoute: SettingsRoute,
   BookConfirmRoute: BookConfirmRoute,
   BookDateRoute: BookDateRoute,
   BookDepartmentRoute: BookDepartmentRoute,
