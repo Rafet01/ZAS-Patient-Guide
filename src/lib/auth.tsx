@@ -6,12 +6,10 @@ interface SimpleSignUp {
   fullName: string;
   dateOfBirth: string; // YYYY-MM-DD
   password: string;
-  email?: string;
 }
 
 interface SimpleSignIn {
   fullName: string;
-  dateOfBirth: string;
   password: string;
 }
 
@@ -37,10 +35,9 @@ function slug(s: string) {
     .replace(/^\.+|\.+$/g, "");
 }
 
-// Build deterministic synthetic email so older patients don't have to remember one.
-function syntheticEmail(fullName: string, dob: string) {
-  const name = slug(fullName);
-  return `${name}.${dob}@patient.zas.local`;
+// Build deterministic synthetic email so older patients only need their name + password.
+function syntheticEmail(fullName: string) {
+  return `${slug(fullName)}@patient.zas.local`;
 }
 
 async function ensureProfile(user: User, extras?: { fullName?: string; dateOfBirth?: string; email?: string }) {
@@ -96,28 +93,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  const signUpSimple = useCallback(async ({ fullName, dateOfBirth, password, email }: SimpleSignUp) => {
-    const realEmail = email?.trim() || syntheticEmail(fullName, dateOfBirth);
+  const signUpSimple = useCallback(async ({ fullName, dateOfBirth, password }: SimpleSignUp) => {
+    const realEmail = syntheticEmail(fullName);
     const { data, error } = await supabase.auth.signUp({
       email: realEmail,
       password,
       options: {
         emailRedirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
-        data: { full_name: fullName, date_of_birth: dateOfBirth, real_email: email || null },
+        data: { full_name: fullName, date_of_birth: dateOfBirth },
       },
     });
     if (error) throw error;
-    if (data.user) await ensureProfile(data.user, { fullName, dateOfBirth, email });
-    // With auto-confirm enabled, the user is signed in immediately.
+    if (data.user) await ensureProfile(data.user, { fullName, dateOfBirth });
     if (!data.session) {
-      // Try to sign in with same credentials in case session not returned.
       const { error: signInError } = await supabase.auth.signInWithPassword({ email: realEmail, password });
       if (signInError) throw signInError;
     }
   }, []);
 
-  const signInSimple = useCallback(async ({ fullName, dateOfBirth, password }: SimpleSignIn) => {
-    const synth = syntheticEmail(fullName, dateOfBirth);
+  const signInSimple = useCallback(async ({ fullName, password }: SimpleSignIn) => {
+    const synth = syntheticEmail(fullName);
     const { error } = await supabase.auth.signInWithPassword({ email: synth, password });
     if (error) throw error;
   }, []);
