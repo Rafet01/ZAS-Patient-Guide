@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
-import { CalendarDays, ClipboardCheck, Bell, Phone, UserPlus, ChevronRight } from "lucide-react";
+import { CalendarDays, ClipboardCheck, Bell, Phone, UserPlus, ChevronRight, CalendarPlus } from "lucide-react";
 import { requireAuth } from "@/lib/auth-guards";
 import { usePreferences } from "@/lib/preferences";
 import { useT } from "@/lib/i18n";
@@ -22,6 +22,12 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 interface Appt { appointment_date: string; appointment_time: string; department_label: string; doctor: string }
+
+function daysUntil(dateStr: string) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(dateStr); target.setHours(0,0,0,0);
+  return Math.round((target.getTime() - today.getTime()) / 86400000);
+}
 
 function Dashboard() {
   const { lang } = usePreferences();
@@ -51,6 +57,12 @@ function Dashboard() {
   const done = Object.values(checklistDone).filter(Boolean).length;
   const newMsgs = 3 - Object.values(understoodNotifications).filter(Boolean).length;
   const dateStr = next ? new Date(next.appointment_date).toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" }) : "";
+  const days = next ? daysUntil(next.appointment_date) : null;
+  const isToday = days === 0;
+  const apptTo = next ? (isToday ? "/appointment-day" : "/appointment-day") : "/book/department";
+  const apptTitle = next ? (isToday ? t.todayApp : t.upcomingTitle) : t.upcomingAppointment;
+  const apptLine1 = next ? (days !== null ? `${t.inDays(days)} · ${dateStr}` : dateStr) : t.noUpcoming;
+  const apptLine2 = next ? `${next.appointment_time} — ${next.department_label}` : t.bookOne;
 
   return (
     <PageShell readAloud={`${t.helloName(displayName || "")}. ${t.doingGreat}`}>
@@ -60,14 +72,29 @@ function Dashboard() {
         <p className="mt-2 text-lg text-muted-foreground">{t.doingGreat}</p>
       </header>
 
-      <div className="grid gap-5 md:grid-cols-3">
+      {/* Big, primary BOOK action — first thing users see */}
+      <Link
+        to="/book/department"
+        className="flex items-center gap-5 rounded-3xl bg-primary p-7 text-primary-foreground shadow-card transition hover:scale-[1.01]"
+      >
+        <span className="flex h-16 w-16 flex-none items-center justify-center rounded-2xl bg-primary-foreground/15">
+          <CalendarPlus className="h-9 w-9" aria-hidden />
+        </span>
+        <span className="flex-1">
+          <span className="block text-2xl font-extrabold sm:text-3xl">{t.bookNew}</span>
+          <span className="block text-base opacity-90">{t.bookViewSub}</span>
+        </span>
+        <ChevronRight className="h-7 w-7" aria-hidden />
+      </Link>
+
+      <div className="mt-6 grid gap-5 md:grid-cols-3">
         <DashCard
-          to={next ? "/appointment-day" : "/book/department"}
+          to={apptTo}
           color="primary"
           icon={<CalendarDays className="h-7 w-7" aria-hidden />}
-          title={t.upcomingAppointment}
-          line1={next ? `${dateStr}` : t.noUpcoming}
-          line2={next ? `${next.appointment_time} — ${next.department_label}` : t.bookOne}
+          title={apptTitle}
+          line1={apptLine1}
+          line2={apptLine2}
           openLabel={t.open}
         />
         <DashCard
@@ -110,15 +137,6 @@ function Dashboard() {
             <span className="block text-base text-muted-foreground">{t.addHelperSub}</span>
           </span>
         </Link>
-      </div>
-
-      <div className="mt-10">
-        <Button asChild size="lg" className="h-16 rounded-2xl px-8 text-lg">
-          <Link to="/book/department">
-            {t.bookNew}
-            <ChevronRight className="ml-1 h-5 w-5" aria-hidden />
-          </Link>
-        </Button>
       </div>
     </PageShell>
   );
