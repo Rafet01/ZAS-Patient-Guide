@@ -1,10 +1,11 @@
-import { Outlet, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { Outlet, createRootRoute, HeadContent, Scripts, Link } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { AuthProvider } from "@/lib/auth";
+import { PortalStateProvider } from "@/lib/portal-state";
 import { PreferencesProvider } from "@/lib/preferences";
 import { BookingProvider } from "@/lib/booking";
 import { Toaster } from "@/components/ui/sonner";
-import { Link } from "@tanstack/react-router";
 
 function NotFoundComponent() {
   return (
@@ -12,9 +13,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-2xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-base text-muted-foreground">
-          Don't worry. Let's go back to a safe place.
-        </p>
+        <p className="mt-2 text-base text-muted-foreground">Don't worry. Let's go back to a safe place.</p>
         <Link
           to="/"
           className="mt-6 inline-flex h-14 items-center justify-center rounded-2xl bg-primary px-6 text-base font-semibold text-primary-foreground shadow-card hover:bg-primary/90"
@@ -66,11 +65,15 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   return (
-    <PreferencesProvider>
-      <BookingProvider>
-        <Outlet />
-        <Toaster position="top-center" />
-      </BookingProvider>
-    </PreferencesProvider>
+    <AuthProvider>
+      <PortalStateProvider>
+        <PreferencesProvider>
+          <BookingProvider>
+            <Outlet />
+            <Toaster position="top-center" />
+          </BookingProvider>
+        </PreferencesProvider>
+      </PortalStateProvider>
+    </AuthProvider>
   );
 }

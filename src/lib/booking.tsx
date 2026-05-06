@@ -1,13 +1,5 @@
-import { createContext, useContext, useState, ReactNode } from "react";
-
-export interface BookingDraft {
-  department?: { id: string; label: string; icon: string };
-  date?: string; // ISO date
-  time?: string;
-  doctor?: string;
-  location?: string;
-  preparationNeeded?: boolean;
-}
+import { createContext, useContext, type ReactNode } from "react";
+import { usePortalState, type BookingDraft } from "@/lib/portal-state";
 
 interface Ctx {
   draft: BookingDraft;
@@ -18,15 +10,9 @@ interface Ctx {
 const BookingContext = createContext<Ctx | null>(null);
 
 export function BookingProvider({ children }: { children: ReactNode }) {
-  const [draft, setDraft] = useState<BookingDraft>({});
+  const { bookingDraft, setBookingDraft, resetBookingDraft } = usePortalState();
   return (
-    <BookingContext.Provider
-      value={{
-        draft,
-        set: (patch) => setDraft((d) => ({ ...d, ...patch })),
-        reset: () => setDraft({}),
-      }}
-    >
+    <BookingContext.Provider value={{ draft: bookingDraft, set: setBookingDraft, reset: resetBookingDraft }}>
       {children}
     </BookingContext.Provider>
   );
@@ -37,3 +23,5 @@ export function useBooking() {
   if (!ctx) throw new Error("useBooking must be inside BookingProvider");
   return ctx;
 }
+
+export type { BookingDraft };
