@@ -4,6 +4,7 @@ import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Volume2, Coffee, Droplet, IdCard, ChevronLeft, AlertTriangle, Check } from "lucide-react";
 import { usePreferences } from "@/lib/preferences";
+import { requireAuth } from "@/lib/auth-guards";
 
 interface Item { id: string; title: string; explain: string; icon: React.ReactNode }
 
@@ -14,6 +15,7 @@ const ITEMS: Item[] = [
 ];
 
 export const Route = createFileRoute("/preparation")({
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Preparation steps — ZAS Patient Portal" },

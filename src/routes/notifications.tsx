@@ -4,6 +4,7 @@ import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Bell, Phone, Volume2, Check, ChevronLeft } from "lucide-react";
 import { usePreferences } from "@/lib/preferences";
+import { requireAuth } from "@/lib/auth-guards";
 
 interface Note { id: string; from: string; time: string; title: string; meaning: string; action: string; to?: string }
 
@@ -36,6 +37,7 @@ const NOTES: Note[] = [
 ];
 
 export const Route = createFileRoute("/notifications")({
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Messages — ZAS Patient Portal" },

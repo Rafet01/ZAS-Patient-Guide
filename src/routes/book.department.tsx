@@ -4,6 +4,7 @@ import { PageShell, StepIndicator } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Heart, Bone, Eye, Ear, Brain, Stethoscope, Baby, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { useBooking } from "@/lib/booking";
+import { requireAuth } from "@/lib/auth-guards";
 
 const DEPARTMENTS = [
   { id: "cardio", label: "Heart (Cardiology)", icon: Heart },
@@ -16,6 +17,7 @@ const DEPARTMENTS = [
 ];
 
 export const Route = createFileRoute("/book/department")({
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Choose a department — Book appointment" },
