@@ -157,11 +157,22 @@ const en = {
 
   // Appointment day
   todayApp: "Today is your appointment",
+  upcomingTitle: "Your upcoming appointment",
+  inDays: (n: number) => (n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`),
   checkInCode: "Check-in code",
   checkInSub: "Show this at the welcome desk.",
   howToFind: "How to find us",
   getDirections: "Get directions",
   whatToBring: "What to bring",
+
+  // New: accessibility / voice / preparation extras
+  explainSimply: "Explain simply",
+  slowSpeech: "Speak slowly",
+  congratsTitle: "Congratulations — you're all set!",
+  congratsBody: "You finished every preparation step. Enjoy your day.",
+  goHome: "Back to home",
+  nextStepHere: "Next step",
+  goingToStep: (label: string) => `We are going to: ${label}`,
 };
 
 type Dict = typeof en;
