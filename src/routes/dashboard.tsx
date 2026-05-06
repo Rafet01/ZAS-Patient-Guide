@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/PageShell";
-import { Button } from "@/components/ui/button";
 import { CalendarDays, ClipboardCheck, Bell, Phone, UserPlus, ChevronRight, CalendarPlus } from "lucide-react";
 import { requireAuth } from "@/lib/auth-guards";
 import { usePreferences } from "@/lib/preferences";
