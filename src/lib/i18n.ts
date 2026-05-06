@@ -322,6 +322,15 @@ const nl: Dict = {
   howToFind: "Hoe ons te vinden",
   getDirections: "Routebeschrijving",
   whatToBring: "Wat mee te nemen",
+  upcomingTitle: "Uw volgende afspraak",
+  inDays: (n) => (n === 0 ? "Vandaag" : n === 1 ? "Morgen" : `Over ${n} dagen`),
+  explainSimply: "Eenvoudig uitleggen",
+  slowSpeech: "Langzaam spreken",
+  congratsTitle: "Gefeliciteerd — alles is klaar!",
+  congratsBody: "U heeft alle voorbereidingen gedaan. Geniet van uw dag.",
+  goHome: "Terug naar start",
+  nextStepHere: "Volgende stap",
+  goingToStep: (label) => `We gaan naar: ${label}`,
 };
 
 const sw: Dict = {
@@ -469,6 +478,15 @@ const sw: Dict = {
   howToFind: "Jinsi ya kutupata",
   getDirections: "Pata maelekezo",
   whatToBring: "Cha kubeba",
+  upcomingTitle: "Miadi yako inayokuja",
+  inDays: (n) => (n === 0 ? "Leo" : n === 1 ? "Kesho" : `Baada ya siku ${n}`),
+  explainSimply: "Eleza kwa urahisi",
+  slowSpeech: "Ongea polepole",
+  congratsTitle: "Hongera — umemaliza!",
+  congratsBody: "Umekamilisha hatua zote za maandalizi. Furahia siku yako.",
+  goHome: "Rudi mwanzo",
+  nextStepHere: "Hatua inayofuata",
+  goingToStep: (label) => `Tunaenda: ${label}`,
 };
 
 const de: Dict = {
@@ -616,6 +634,15 @@ const de: Dict = {
   howToFind: "So finden Sie uns",
   getDirections: "Wegbeschreibung",
   whatToBring: "Was mitbringen",
+  upcomingTitle: "Ihr nächster Termin",
+  inDays: (n) => (n === 0 ? "Heute" : n === 1 ? "Morgen" : `In ${n} Tagen`),
+  explainSimply: "Einfach erklären",
+  slowSpeech: "Langsam sprechen",
+  congratsTitle: "Glückwunsch — alles erledigt!",
+  congratsBody: "Sie haben alle Vorbereitungen abgeschlossen. Genießen Sie Ihren Tag.",
+  goHome: "Zur Startseite",
+  nextStepHere: "Nächster Schritt",
+  goingToStep: (label) => `Wir gehen zu: ${label}`,
 };
 
 const DICT: Record<Lang, Dict> = { en, nl, sw, de };
