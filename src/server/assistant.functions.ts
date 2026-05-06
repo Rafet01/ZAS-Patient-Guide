@@ -7,7 +7,7 @@ const InputSchema = z.object({
   text: z.string().min(1).max(1000),
   lang: z.enum(["en", "nl", "sw", "de"]),
   route: z.string().default("/"),
-  accessToken: z.string().min(1),
+  accessToken: z.string().optional().default(""),
 });
 
 const LANG_NAME = {
@@ -52,7 +52,7 @@ export const askPortalAssistant = createServerFn({ method: "POST" })
     try {
       const SUPABASE_URL = process.env.SUPABASE_URL;
       const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
-      if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+      if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || !data.accessToken) {
         return { reply: fallback, nextRoute: undefined as string | undefined };
       }
 
