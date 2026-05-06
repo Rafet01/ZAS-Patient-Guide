@@ -55,22 +55,31 @@ function AppointmentDay() {
         <div className="rounded-3xl border-2 border-border bg-card p-6 text-center shadow-card">
           <h2 className="text-xl font-bold">{t.checkInCode}</h2>
           <p className="mt-1 text-base text-muted-foreground">{t.checkInSub}</p>
-          <div className="mx-auto mt-4 grid h-56 w-56 grid-cols-8 grid-rows-8 gap-[2px] rounded-2xl bg-foreground p-3" aria-label="Check-in QR code">
-            {Array.from({ length: 64 }).map((_, i) => {
-              const on = (i * 13 + (i % 5) * 7) % 3 !== 0;
-              return <span key={i} className={on ? "rounded-[2px] bg-background" : "bg-foreground"} />;
-            })}
+          <div className="mx-auto mt-5 rounded-3xl bg-primary-soft px-6 py-8">
+            <p className="text-sm font-semibold uppercase tracking-wider text-primary">Your code</p>
+            <p className="mt-3 break-all font-mono text-5xl font-extrabold text-primary sm:text-6xl" aria-label={`Check-in code ZAS ${(displayName || "PATIENT").toUpperCase().split(" ")[0]}`}>
+              ZAS-{(displayName || "PATIENT").toUpperCase().split(" ")[0]}
+            </p>
+            <p className="mt-3 text-base text-muted-foreground">Show this at the welcome desk</p>
           </div>
-          <p className="mt-3 text-sm text-muted-foreground">Code: ZAS-{(displayName || "PATIENT").toUpperCase().split(" ")[0]}</p>
         </div>
 
         <div className="rounded-3xl border-2 border-border bg-card p-6 shadow-card">
           <h2 className="flex items-center gap-2 text-xl font-bold"><MapPin className="h-6 w-6 text-primary" aria-hidden /> {t.howToFind}</h2>
-          <div className="mt-4 flex h-44 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-            <span className="text-base font-semibold">ZAS Cadix</span>
+          <div className="mt-4 overflow-hidden rounded-2xl border border-border">
+            <iframe
+              title="Map to ZAS Cadix hospital"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=4.4180%2C51.2310%2C4.4310%2C51.2400&layer=mapnik&marker=51.2355%2C4.4245"
+              className="h-56 w-full"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           </div>
-          <Button size="lg" className="mt-4 h-14 w-full gap-2 rounded-2xl">
-            <Navigation className="h-5 w-5" aria-hidden /> {t.getDirections}
+          <p className="mt-2 text-sm text-muted-foreground">ZAS Cadix · Kempenstraat 100, 2030 Antwerpen</p>
+          <Button asChild size="lg" className="mt-4 h-14 w-full gap-2 rounded-2xl">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=ZAS+Cadix+Antwerpen" target="_blank" rel="noopener noreferrer">
+              <Navigation className="h-5 w-5" aria-hidden /> {t.getDirections}
+            </a>
           </Button>
         </div>
       </div>

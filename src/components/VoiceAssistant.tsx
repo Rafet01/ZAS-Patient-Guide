@@ -91,10 +91,11 @@ export function VoiceAssistant() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <button
+          data-voice-assistant
           aria-label="Open voice assistant. Listen or speak."
-          className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-primary px-5 py-4 text-primary-foreground shadow-card transition hover:scale-105 focus-visible:scale-105"
+          className="fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-primary-foreground shadow-card transition hover:scale-105 focus-visible:scale-105 sm:bottom-5 sm:right-5 sm:px-5 sm:py-4"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-foreground/15">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-foreground/15 sm:h-10 sm:w-10">
             <Mic className="h-5 w-5" aria-hidden />
           </span>
           <span className="hidden text-base font-semibold sm:inline">{t.listenSpeak}</span>
