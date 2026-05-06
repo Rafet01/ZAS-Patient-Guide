@@ -7,7 +7,7 @@ const InputSchema = z.object({
   text: z.string().min(1).max(1000),
   lang: z.enum(["en", "nl", "sw", "de"]),
   route: z.string().default("/"),
-  accessToken: z.string().min(1),
+  accessToken: z.string().optional().default(""),
 });
 
 const LANG_NAME = {
