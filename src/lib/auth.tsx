@@ -2,23 +2,53 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+interface SimpleSignUp {
+  fullName: string;
+  dateOfBirth: string; // YYYY-MM-DD
+  password: string;
+  email?: string;
+}
+
+interface SimpleSignIn {
+  fullName: string;
+  dateOfBirth: string;
+  password: string;
+}
+
 interface AuthContextValue {
   user: User | null;
+  displayName: string | null;
   loading: boolean;
   isAuthenticated: boolean;
+  signUpSimple: (data: SimpleSignUp) => Promise<void>;
+  signInSimple: (data: SimpleSignIn) => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
-  signUpWithEmail: (email: string, password: string, displayName?: string) => Promise<string>;
-  signInWithGoogle: () => Promise<void>;
-  resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-async function ensureProfile(user: User) {
+function slug(s: string) {
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ".")
+    .replace(/^\.+|\.+$/g, "");
+}
+
+// Build deterministic synthetic email so older patients don't have to remember one.
+function syntheticEmail(fullName: string, dob: string) {
+  const name = slug(fullName);
+  return `${name}.${dob}@patient.zas.local`;
+}
+
+async function ensureProfile(user: User, extras?: { fullName?: string; dateOfBirth?: string; email?: string }) {
+  const meta = user.user_metadata as Record<string, unknown> | undefined;
   const name =
-    (user.user_metadata?.full_name as string | undefined) ||
-    (user.user_metadata?.name as string | undefined) ||
+    extras?.fullName ||
+    (meta?.full_name as string | undefined) ||
+    (meta?.name as string | undefined) ||
     user.email?.split("@")[0] ||
     "Patient";
 
@@ -26,6 +56,8 @@ async function ensureProfile(user: User) {
     {
       user_id: user.id,
       display_name: name,
+      date_of_birth: extras?.dateOfBirth || (meta?.date_of_birth as string | undefined) || null,
+      email: extras?.email ?? (meta?.real_email as string | undefined) ?? null,
     },
     { onConflict: "user_id" },
   );
@@ -33,13 +65,22 @@ async function ensureProfile(user: User) {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [displayName, setDisplayName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    async function loadName(u: User) {
+      const { data } = await supabase.from("profiles").select("display_name").eq("user_id", u.id).maybeSingle();
+      setDisplayName(data?.display_name ?? (u.user_metadata?.full_name as string) ?? null);
+    }
+
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
       if (session?.user) {
         void ensureProfile(session.user);
+        void loadName(session.user);
+      } else {
+        setDisplayName(null);
       }
     });
 
@@ -47,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(data.session?.user ?? null);
       if (data.session?.user) {
         void ensureProfile(data.session.user);
+        void loadName(data.session.user);
       }
       setLoading(false);
     });
@@ -54,39 +96,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  const signInWithEmail = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-  }, []);
-
-  const signUpWithEmail = useCallback(async (email: string, password: string, displayName?: string) => {
+  const signUpSimple = useCallback(async ({ fullName, dateOfBirth, password, email }: SimpleSignUp) => {
+    const realEmail = email?.trim() || syntheticEmail(fullName, dateOfBirth);
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: realEmail,
       password,
       options: {
         emailRedirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
-        data: { full_name: displayName || "Patient" },
+        data: { full_name: fullName, date_of_birth: dateOfBirth, real_email: email || null },
       },
     });
     if (error) throw error;
-    if (data.user && data.session) await ensureProfile(data.user);
-    return data.session
-      ? "You are signed in."
-      : "Please check your email and confirm your account before signing in.";
+    if (data.user) await ensureProfile(data.user, { fullName, dateOfBirth, email });
+    // With auto-confirm enabled, the user is signed in immediately.
+    if (!data.session) {
+      // Try to sign in with same credentials in case session not returned.
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email: realEmail, password });
+      if (signInError) throw signInError;
+    }
   }, []);
 
-  const signInWithGoogle = useCallback(async () => {
-    const { lovable } = await import("@/integrations/lovable");
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: typeof window !== "undefined" ? window.location.origin : undefined,
-    });
-    if (result.error) throw result.error;
+  const signInSimple = useCallback(async ({ fullName, dateOfBirth, password }: SimpleSignIn) => {
+    const synth = syntheticEmail(fullName, dateOfBirth);
+    const { error } = await supabase.auth.signInWithPassword({ email: synth, password });
+    if (error) throw error;
   }, []);
 
-  const resetPassword = useCallback(async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
+  const signInWithEmail = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
   }, []);
 
@@ -94,20 +131,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
     setUser(null);
+    setDisplayName(null);
   }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      displayName,
       loading,
       isAuthenticated: !!user,
+      signUpSimple,
+      signInSimple,
       signInWithEmail,
-      signUpWithEmail,
-      signInWithGoogle,
-      resetPassword,
       signOut,
     }),
-    [loading, resetPassword, signInWithEmail, signInWithGoogle, signOut, signUpWithEmail, user],
+    [displayName, loading, signInSimple, signInWithEmail, signOut, signUpSimple, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
