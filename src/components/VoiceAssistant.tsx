@@ -46,7 +46,10 @@ export function VoiceAssistant() {
 
     setLoading(true);
     try {
-      const result = await askPortalAssistant({ data: { text: userText, lang, route: `${location.pathname}. Last activity: ${lastAction} at ${lastRoute}` } });
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token ?? "";
+      const result = await askPortalAssistant({ data: { text: userText, lang, route: `${location.pathname}. Last activity: ${lastAction} at ${lastRoute}`, accessToken } });
       setTurns((current) => [...current, { who: "assistant", text: result.reply }]);
       speak(result.reply);
       if (result.nextRoute) setTimeout(() => navigate({ to: result.nextRoute as any }), 900);
