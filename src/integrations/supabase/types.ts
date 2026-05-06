@@ -14,7 +14,144 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      appointments: {
+        Row: {
+          appointment_date: string
+          appointment_time: string
+          created_at: string
+          department_id: string
+          department_label: string
+          doctor: string
+          id: string
+          location: string
+          preparation_needed: boolean
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          appointment_date: string
+          appointment_time: string
+          created_at?: string
+          department_id: string
+          department_label: string
+          doctor?: string
+          id?: string
+          location?: string
+          preparation_needed?: boolean
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          appointment_date?: string
+          appointment_time?: string
+          created_at?: string
+          department_id?: string
+          department_label?: string
+          doctor?: string
+          id?: string
+          location?: string
+          preparation_needed?: boolean
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      assistant_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          phone: string | null
+          preferred_language: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          phone?: string | null
+          preferred_language?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          phone?: string | null
+          preferred_language?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_portal_state: {
+        Row: {
+          booking_draft: Json
+          checklist_done: Json
+          created_at: string
+          id: string
+          last_action: string
+          last_route: string
+          preferences: Json
+          understood_notifications: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          booking_draft?: Json
+          checklist_done?: Json
+          created_at?: string
+          id?: string
+          last_action?: string
+          last_route?: string
+          preferences?: Json
+          understood_notifications?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          booking_draft?: Json
+          checklist_done?: Json
+          created_at?: string
+          id?: string
+          last_action?: string
+          last_route?: string
+          preferences?: Json
+          understood_notifications?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
