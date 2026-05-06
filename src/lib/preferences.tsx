@@ -34,11 +34,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.9;
+    u.rate = preferences.slowSpeech ? 0.7 : 0.95;
     u.pitch = 1;
     u.lang = VOICE_LANG[preferences.lang];
     window.speechSynthesis.speak(u);
-  }, [preferences.lang]);
+  }, [preferences.lang, preferences.slowSpeech]);
 
   const stopSpeaking = useCallback(() => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
