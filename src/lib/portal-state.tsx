@@ -57,13 +57,18 @@ function asRecord(value: Json | null | undefined) {
 }
 
 function readLocal() {
-  if (typeof window === "undefined") return {};
+  if (typeof window === "undefined") return {} as Record<string, unknown>;
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
-    return raw ? JSON.parse(raw) : {};
+    return raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
   } catch {
     return {};
   }
+}
+
+function writeLocal(patch: Record<string, unknown>) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...readLocal(), ...patch }));
 }
 
 export function PortalStateProvider({ children }: { children: ReactNode }) {
@@ -76,37 +81,22 @@ export function PortalStateProvider({ children }: { children: ReactNode }) {
   const [lastRoute, setLastRoute] = useState("/");
   const [lastAction, setLastAction] = useState("Started portal");
 
-  const writeLocal = useCallback(
-    (patch: Partial<{ preferences: Prefs; bookingDraft: BookingDraft; checklistDone: BoolMap; understoodNotifications: BoolMap; lastRoute: string; lastAction: string }>) => {
-      if (typeof window === "undefined") return;
-      const current = readLocal();
-      localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...current, ...patch }));
-    },
-    [],
-  );
-
   const saveRemote = useCallback(
     async (patch: Record<string, Json | string>) => {
       if (!user) return;
-      await supabase.from("user_portal_state").upsert(
-        {
-          user_id: user.id,
-          ...patch,
-        },
-        { onConflict: "user_id" },
-      );
+      await supabase.from("user_portal_state").upsert({ user_id: user.id, ...patch }, { onConflict: "user_id" });
     },
     [user],
   );
 
   const refresh = useCallback(async () => {
     const local = readLocal();
-    if (local.preferences) setPrefsState({ ...defaultPrefs, ...local.preferences });
-    if (local.bookingDraft) setDraftState(local.bookingDraft);
-    if (local.checklistDone) setChecklistState(local.checklistDone);
-    if (local.understoodNotifications) setUnderstoodState(local.understoodNotifications);
-    if (local.lastRoute) setLastRoute(local.lastRoute);
-    if (local.lastAction) setLastAction(local.lastAction);
+    if (local.preferences) setPrefsState({ ...defaultPrefs, ...(local.preferences as Partial<Prefs>) });
+    if (local.bookingDraft) setDraftState(local.bookingDraft as BookingDraft);
+    if (local.checklistDone) setChecklistState(local.checklistDone as BoolMap);
+    if (local.understoodNotifications) setUnderstoodState(local.understoodNotifications as BoolMap);
+    if (typeof local.lastRoute === "string") setLastRoute(local.lastRoute);
+    if (typeof local.lastAction === "string") setLastAction(local.lastAction);
 
     if (!user) return;
     setLoading(true);
@@ -127,26 +117,24 @@ export function PortalStateProvider({ children }: { children: ReactNode }) {
       setUnderstoodState(nextUnderstood);
       setLastRoute(data.last_route || "/");
       setLastAction(data.last_action || "Started portal");
-      writeLocal({
-        preferences: nextPrefs,
-        bookingDraft: nextDraft,
-        checklistDone: nextChecklist,
-        understoodNotifications: nextUnderstood,
-        lastRoute: data.last_route || "/",
-        lastAction: data.last_action || "Started portal",
-      });
+      writeLocal({ preferences: nextPrefs, bookingDraft: nextDraft, checklistDone: nextChecklist, understoodNotifications: nextUnderstood, lastRoute: data.last_route || "/", lastAction: data.last_action || "Started portal" });
     } else {
-      await saveRemote({
-        preferences: preferences as unknown as Json,
-        booking_draft: bookingDraft as unknown as Json,
-        checklist_done: checklistDone as unknown as Json,
-        understood_notifications: understoodNotifications as unknown as Json,
-        last_route: lastRoute,
-        last_action: lastAction,
-      });
+      const nextPrefs = (local.preferences as Prefs | undefined) ?? defaultPrefs;
+      await supabase.from("user_portal_state").upsert(
+        {
+          user_id: user.id,
+          preferences: nextPrefs as unknown as Json,
+          booking_draft: ((local.bookingDraft as BookingDraft | undefined) ?? {}) as unknown as Json,
+          checklist_done: ((local.checklistDone as BoolMap | undefined) ?? {}) as unknown as Json,
+          understood_notifications: ((local.understoodNotifications as BoolMap | undefined) ?? {}) as unknown as Json,
+          last_route: (local.lastRoute as string | undefined) ?? "/",
+          last_action: (local.lastAction as string | undefined) ?? "Started portal",
+        },
+        { onConflict: "user_id" },
+      );
     }
     setLoading(false);
-  }, [bookingDraft, checklistDone, lastAction, lastRoute, preferences, saveRemote, understoodNotifications, user, writeLocal]);
+  }, [user]);
 
   useEffect(() => {
     void refresh();
@@ -158,13 +146,11 @@ export function PortalStateProvider({ children }: { children: ReactNode }) {
         const next = { ...current, ...patch };
         writeLocal({ preferences: next });
         void saveRemote({ preferences: next as unknown as Json });
-        if (patch.lang && user) {
-          void supabase.from("profiles").upsert({ user_id: user.id, preferred_language: patch.lang }, { onConflict: "user_id" });
-        }
+        if (patch.lang && user) void supabase.from("profiles").upsert({ user_id: user.id, preferred_language: patch.lang }, { onConflict: "user_id" });
         return next;
       });
     },
-    [saveRemote, user, writeLocal],
+    [saveRemote, user],
   );
 
   const setBookingDraft = useCallback(
@@ -176,14 +162,14 @@ export function PortalStateProvider({ children }: { children: ReactNode }) {
         return next;
       });
     },
-    [saveRemote, writeLocal],
+    [saveRemote],
   );
 
   const resetBookingDraft = useCallback(() => {
     setDraftState({});
     writeLocal({ bookingDraft: {} });
     void saveRemote({ booking_draft: {} });
-  }, [saveRemote, writeLocal]);
+  }, [saveRemote]);
 
   const setChecklistDone = useCallback(
     (patch: BoolMap) => {
@@ -194,7 +180,7 @@ export function PortalStateProvider({ children }: { children: ReactNode }) {
         return next;
       });
     },
-    [saveRemote, writeLocal],
+    [saveRemote],
   );
 
   const setUnderstoodNotifications = useCallback(
@@ -206,7 +192,7 @@ export function PortalStateProvider({ children }: { children: ReactNode }) {
         return next;
       });
     },
-    [saveRemote, writeLocal],
+    [saveRemote],
   );
 
   const recordActivity = useCallback(
@@ -216,42 +202,12 @@ export function PortalStateProvider({ children }: { children: ReactNode }) {
       writeLocal({ lastRoute: route, lastAction: action });
       void saveRemote({ last_route: route, last_action: action });
     },
-    [saveRemote, writeLocal],
+    [saveRemote],
   );
 
   const value = useMemo<PortalStateContextValue>(
-    () => ({
-      loading,
-      preferences,
-      bookingDraft,
-      checklistDone,
-      understoodNotifications,
-      lastRoute,
-      lastAction,
-      setPreferences,
-      setBookingDraft,
-      resetBookingDraft,
-      setChecklistDone,
-      setUnderstoodNotifications,
-      recordActivity,
-      refresh,
-    }),
-    [
-      bookingDraft,
-      checklistDone,
-      lastAction,
-      lastRoute,
-      loading,
-      preferences,
-      recordActivity,
-      refresh,
-      resetBookingDraft,
-      setBookingDraft,
-      setChecklistDone,
-      setPreferences,
-      setUnderstoodNotifications,
-      understoodNotifications,
-    ],
+    () => ({ loading, preferences, bookingDraft, checklistDone, understoodNotifications, lastRoute, lastAction, setPreferences, setBookingDraft, resetBookingDraft, setChecklistDone, setUnderstoodNotifications, recordActivity, refresh }),
+    [loading, preferences, bookingDraft, checklistDone, understoodNotifications, lastRoute, lastAction, setPreferences, setBookingDraft, resetBookingDraft, setChecklistDone, setUnderstoodNotifications, recordActivity, refresh],
   );
 
   return <PortalStateContext.Provider value={value}>{children}</PortalStateContext.Provider>;
