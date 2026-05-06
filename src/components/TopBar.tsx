@@ -12,6 +12,7 @@ export function TopBar() {
   const p = usePreferences();
   const t = useT(p.lang);
   const auth = useAuth();
+  const navigate = useNavigate();
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-border bg-background/95 backdrop-blur">
