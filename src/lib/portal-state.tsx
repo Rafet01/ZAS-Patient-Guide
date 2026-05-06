@@ -11,6 +11,7 @@ export interface Prefs {
   highContrast: boolean;
   voiceAutoRead: boolean;
   simpleMode: boolean;
+  slowSpeech: boolean;
 }
 
 export interface BookingDraft {
@@ -47,6 +48,7 @@ export const defaultPrefs: Prefs = {
   highContrast: false,
   voiceAutoRead: false,
   simpleMode: false,
+  slowSpeech: false,
 };
 
 const LOCAL_KEY = "zas-portal-state";
