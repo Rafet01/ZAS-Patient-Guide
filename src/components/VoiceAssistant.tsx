@@ -54,10 +54,15 @@ export function VoiceAssistant() {
       speak(result.reply);
       if (result.nextRoute) setTimeout(() => navigate({ to: result.nextRoute as any }), 900);
     } catch (error) {
-      const reply = "I could not reach the assistant right now. Please try again.";
-      setTurns((current) => [...current, { who: "assistant", text: reply }]);
-      toast.error(error instanceof Error ? error.message : reply);
-      speak(reply);
+      let message = "I could not reach the assistant right now. Please try again.";
+      if (error instanceof Response) {
+        try { const j = await error.json(); message = j?.error || j?.message || message; } catch { try { message = await error.text() || message; } catch {} }
+      } else if (error instanceof Error) {
+        message = error.message;
+      }
+      setTurns((current) => [...current, { who: "assistant", text: message }]);
+      toast.error(message);
+      speak(message);
     } finally {
       setLoading(false);
     }
