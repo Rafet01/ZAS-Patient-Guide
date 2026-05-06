@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Accessibility, Globe, HeartPulse, LogOut } from "lucide-react";
 import { usePreferences, type Lang } from "@/lib/preferences";
 import { LANG_LABEL, useT } from "@/lib/i18n";
@@ -63,11 +63,11 @@ export function TopBar() {
             </PopoverContent>
           </Popover>
 
-          {auth.user && (
-            <Button variant="outline" size="lg" className="hidden h-12 gap-2 rounded-xl text-base md:inline-flex" onClick={() => void auth.signOut()}>
+          {auth.user ? (
+            <Button variant="outline" size="lg" className="hidden h-12 gap-2 rounded-xl text-base md:inline-flex" onClick={async () => { await auth.signOut(); navigate({ to: "/" }); }}>
               <LogOut className="h-5 w-5" aria-hidden /> {t.signOut}
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
     </header>

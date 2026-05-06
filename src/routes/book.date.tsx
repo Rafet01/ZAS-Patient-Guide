@@ -6,6 +6,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useBooking } from "@/lib/booking";
 import { usePortalState } from "@/lib/portal-state";
 import { requireAuth } from "@/lib/auth-guards";
+import { usePreferences } from "@/lib/preferences";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/book/date")({
   beforeLoad: requireAuth,
@@ -27,7 +29,9 @@ function isAvailable(date: Date) {
 
 function ChooseDate() {
   const { draft, set } = useBooking();
-  const { recordActivity, preferences } = usePortalState();
+  const { recordActivity } = usePortalState();
+  const { lang } = usePreferences();
+  const t = useT(lang);
   const navigate = useNavigate();
   const initial = draft.date ? new Date(draft.date) : new Date();
   const [monthDate, setMonthDate] = useState(new Date(initial.getFullYear(), initial.getMonth(), 1));
@@ -49,20 +53,25 @@ function ChooseDate() {
     recordActivity("/book/date", `Selected appointment date ${iso.slice(0, 10)}`);
   }
 
-  const monthName = monthDate.toLocaleDateString(preferences.lang, { month: "long", year: "numeric" });
-  const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const monthName = monthDate.toLocaleDateString(lang, { month: "long", year: "numeric" });
+  const weekStart = new Date(2024, 0, 7); // Sunday
+  const dayLabels = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    return d.toLocaleDateString(lang, { weekday: "short" });
+  });
 
   return (
-    <PageShell readAloud="Step 2 of 4. Pick a day that works for you. Available days are highlighted in green.">
-      <StepIndicator current={2} total={4} labels={["Type of care", "Choose a date", "Choose a time", "Confirm"]} />
-      <h1 className="text-3xl font-extrabold sm:text-4xl">Pick a day that works for you</h1>
-      <p className="mt-2 text-lg text-muted-foreground">Use the arrows to move between months. Green days are available.</p>
+    <PageShell readAloud={`${t.step(2, 4)}. ${t.pickDay}`}>
+      <StepIndicator current={2} total={4} labels={t.stepLabels} />
+      <h1 className="text-3xl font-extrabold sm:text-4xl">{t.pickDay}</h1>
+      <p className="mt-2 text-lg text-muted-foreground">{t.pickDaySub}</p>
 
       <div className="mt-6 rounded-3xl border border-border bg-card p-5 shadow-card">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <Button variant="outline" className="h-12 rounded-xl" onClick={() => setMonthDate(new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 1))}>Previous</Button>
+          <Button variant="outline" className="h-12 rounded-xl" onClick={() => setMonthDate(new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 1))}>{t.prev}</Button>
           <div className="text-center text-xl font-bold capitalize">{monthName}</div>
-          <Button variant="outline" className="h-12 rounded-xl" onClick={() => setMonthDate(new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1))}>Next</Button>
+          <Button variant="outline" className="h-12 rounded-xl" onClick={() => setMonthDate(new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1))}>{t.next}</Button>
         </div>
         <div className="grid grid-cols-7 gap-2 text-center text-sm font-semibold text-muted-foreground">
           {dayLabels.map((d) => <div key={d}>{d}</div>)}
@@ -78,7 +87,6 @@ function ChooseDate() {
                 onClick={() => pick(date)}
                 disabled={!available}
                 className={`aspect-square rounded-2xl text-lg font-semibold transition ${isSelected ? "bg-primary text-primary-foreground shadow-card" : available ? "bg-primary-soft text-primary hover:bg-primary hover:text-primary-foreground" : "text-muted-foreground/40"}`}
-                aria-label={`${date.toLocaleDateString(preferences.lang)}${available ? ", available" : ", not available"}`}
               >
                 {date.getDate()}
               </button>
@@ -88,8 +96,8 @@ function ChooseDate() {
       </div>
 
       <div className="mt-10 flex justify-between gap-3">
-        <Button asChild variant="outline" size="lg" className="h-14 rounded-2xl px-6 text-base"><Link to="/book/department"><ChevronLeft className="mr-1 h-5 w-5" aria-hidden /> Back</Link></Button>
-        <Button disabled={!selected} onClick={() => navigate({ to: "/book/time" })} size="lg" className="h-14 rounded-2xl px-6 text-base">Next <ChevronRight className="ml-1 h-5 w-5" aria-hidden /></Button>
+        <Button asChild variant="outline" size="lg" className="h-14 rounded-2xl px-6 text-base"><Link to="/book/department"><ChevronLeft className="mr-1 h-5 w-5" aria-hidden /> {t.back}</Link></Button>
+        <Button disabled={!selected} onClick={() => navigate({ to: "/book/time" })} size="lg" className="h-14 rounded-2xl px-6 text-base">{t.next} <ChevronRight className="ml-1 h-5 w-5" aria-hidden /></Button>
       </div>
     </PageShell>
   );
