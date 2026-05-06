@@ -86,7 +86,7 @@ function Dashboard() {
         <ChevronRight className="h-7 w-7" aria-hidden />
       </Link>
 
-      <div className="mt-6 grid gap-5 md:grid-cols-3">
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <DashCard
           to={apptTo}
           color="primary"

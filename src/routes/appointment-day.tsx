@@ -52,9 +52,16 @@ function AppointmentDay() {
 
   return (
     <PageShell readAloud={heading}>
-      <Link to="/dashboard" className="inline-flex items-center gap-1 text-base font-semibold text-primary"><ChevronLeft className="h-5 w-5" aria-hidden /> {t.backHome}</Link>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <Link to="/dashboard" className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-border bg-card px-4 text-base font-semibold text-foreground hover:bg-accent">
+          <ChevronLeft className="h-5 w-5" aria-hidden /> {t.backHome}
+        </Link>
+        <Link to="/preparation" className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-4 text-base font-semibold text-primary-foreground shadow-card">
+          <ClipboardList className="h-5 w-5" aria-hidden /> {t.prepChecklist}
+        </Link>
+      </div>
 
-      <div className="mt-4 rounded-3xl bg-primary p-8 text-center text-primary-foreground shadow-card">
+      <div className="rounded-3xl bg-primary p-8 text-center text-primary-foreground shadow-card">
         <p className="text-lg font-semibold opacity-90">{appt ? `${days !== null ? t.inDays(days) + " · " : ""}${dateLabel} · ${appt.appointment_time}` : "—"}</p>
         <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">{heading}</h1>
         <p className="mt-3 text-lg opacity-90">{appt ? `${appt.department_label} · ${appt.doctor} · ${appt.location}` : t.noUpcoming}</p>
