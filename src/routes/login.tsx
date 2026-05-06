@@ -4,7 +4,7 @@ import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
-import { Eye, EyeOff, HelpCircle, ShieldCheck, User as UserIcon, CalendarDays, Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, HelpCircle, ShieldCheck, User as UserIcon, CalendarDays, Lock } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { usePreferences } from "@/lib/preferences";
 import { useT } from "@/lib/i18n";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Sign in — ZAS Patient Portal" },
-      { name: "description", content: "Simple sign in for older adults — full name, birthday, and password." },
+      { name: "description", content: "Simple sign in for older adults." },
     ],
   }),
   component: LoginPage,
@@ -31,24 +31,23 @@ function LoginPage() {
   const [fullName, setFullName] = useState("");
   const [dob, setDob] = useState("");
   const [pwd, setPwd] = useState("");
-  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!fullName.trim() || !dob || pwd.length < 6) {
+    if (!fullName.trim() || pwd.length < 6 || (mode === "signup" && !dob)) {
       setError(t.passwordHint);
       return;
     }
     setBusy(true);
     try {
       if (mode === "signup") {
-        await auth.signUpSimple({ fullName: fullName.trim(), dateOfBirth: dob, password: pwd, email: email.trim() || undefined });
+        await auth.signUpSimple({ fullName: fullName.trim(), dateOfBirth: dob, password: pwd });
         toast.success(t.successTitle);
       } else {
-        await auth.signInSimple({ fullName: fullName.trim(), dateOfBirth: dob, password: pwd });
+        await auth.signInSimple({ fullName: fullName.trim(), password: pwd });
       }
       navigate({ to: "/dashboard" });
     } catch (err) {
@@ -95,21 +94,23 @@ function LoginPage() {
                 </div>
               </div>
 
-              <div>
-                <Label htmlFor="dob" className="text-base font-semibold">{t.dob}</Label>
-                <div className="relative mt-2">
-                  <CalendarDays className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                  <input
-                    id="dob"
-                    value={dob}
-                    onChange={(e) => setDob(e.target.value)}
-                    type="date"
-                    required
-                    max={new Date().toISOString().slice(0, 10)}
-                    className="h-14 w-full rounded-xl border border-input bg-background pl-12 pr-4 text-lg outline-none focus-visible:border-primary"
-                  />
+              {mode === "signup" && (
+                <div>
+                  <Label htmlFor="dob" className="text-base font-semibold">{t.dob}</Label>
+                  <div className="relative mt-2">
+                    <CalendarDays className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                    <input
+                      id="dob"
+                      value={dob}
+                      onChange={(e) => setDob(e.target.value)}
+                      type="date"
+                      required
+                      max={new Date().toISOString().slice(0, 10)}
+                      className="h-14 w-full rounded-xl border border-input bg-background pl-12 pr-4 text-lg outline-none focus-visible:border-primary"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div>
                 <Label htmlFor="pwd" className="text-base font-semibold">{t.password}</Label>
@@ -131,24 +132,6 @@ function LoginPage() {
                   </button>
                 </div>
               </div>
-
-              {mode === "signup" && (
-                <div>
-                  <Label htmlFor="email" className="text-base font-semibold">{t.emailOptional}</Label>
-                  <p className="text-sm text-muted-foreground">{t.emailOptionalHint}</p>
-                  <div className="relative mt-2">
-                    <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                    <input
-                      id="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      type="email"
-                      autoComplete="email"
-                      className="h-14 w-full rounded-xl border border-input bg-background pl-12 pr-4 text-lg outline-none focus-visible:border-primary"
-                    />
-                  </div>
-                </div>
-              )}
 
               {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-base text-destructive">{error}</p>}
 
