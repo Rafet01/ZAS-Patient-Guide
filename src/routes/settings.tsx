@@ -33,7 +33,7 @@ function Settings() {
       <div className="mt-6 rounded-3xl border-2 border-border bg-card p-6 shadow-card">
         <h2 className="text-xl font-bold">Language</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {(["en", "nl", "fr"] as Lang[]).map((l) => (
+          {(["en", "nl", "sw", "de"] as Lang[]).map((l) => (
             <button
               key={l}
               onClick={() => p.set("lang", l)}
@@ -41,7 +41,7 @@ function Settings() {
                 p.lang === l ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-primary-soft"
               }`}
             >
-              {l === "en" ? "English" : l === "nl" ? "Nederlands" : "Français"}
+              {l === "en" ? "English" : l === "nl" ? "Nederlands" : l === "sw" ? "Kiswahili" : "Deutsch"}
             </button>
           ))}
         </div>

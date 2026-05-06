@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Bell, Phone, Volume2, Check, ChevronLeft } from "lucide-react";
 import { usePreferences } from "@/lib/preferences";
+import { usePortalState } from "@/lib/portal-state";
+import { requireAuth } from "@/lib/auth-guards";
 
 interface Note { id: string; from: string; time: string; title: string; meaning: string; action: string; to?: string }
 
@@ -36,6 +37,7 @@ const NOTES: Note[] = [
 ];
 
 export const Route = createFileRoute("/notifications")({
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Messages — ZAS Patient Portal" },
@@ -47,7 +49,7 @@ export const Route = createFileRoute("/notifications")({
 
 function Notifications() {
   const { speak } = usePreferences();
-  const [understood, setUnderstood] = useState<Record<string, boolean>>({});
+  const { understoodNotifications: understood, setUnderstoodNotifications, recordActivity } = usePortalState();
 
   return (
     <PageShell readAloud="Your messages. Each one is written in simple language.">
@@ -93,7 +95,7 @@ function Notifications() {
                 variant={understood[n.id] ? "default" : "outline"}
                 size="lg"
                 className="h-12 gap-2 rounded-xl"
-                onClick={() => setUnderstood((u) => ({ ...u, [n.id]: !u[n.id] }))}
+                onClick={() => { setUnderstoodNotifications({ [n.id]: !understood[n.id] }); recordActivity("/notifications", `${understood[n.id] ? "Unmarked" : "Understood"} notification ${n.id}`); }}
               >
                 <Check className="h-5 w-5" aria-hidden /> {understood[n.id] ? "Marked understood" : "I understand"}
               </Button>

@@ -3,8 +3,14 @@ import { PageShell, StepIndicator } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, MapPin, Stethoscope, ClipboardCheck, ChevronLeft, CheckCircle2 } from "lucide-react";
 import { useBooking } from "@/lib/booking";
+import { useAuth } from "@/lib/auth";
+import { usePortalState } from "@/lib/portal-state";
+import { supabase } from "@/integrations/supabase/client";
+import { requireAuth } from "@/lib/auth-guards";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/book/confirm")({
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Confirm appointment — Book appointment" },
@@ -15,7 +21,9 @@ export const Route = createFileRoute("/book/confirm")({
 });
 
 function Confirm() {
-  const { draft } = useBooking();
+  const { draft, reset } = useBooking();
+  const { user } = useAuth();
+  const { recordActivity } = usePortalState();
   const navigate = useNavigate();
   const dateStr = draft.date ? new Date(draft.date).toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "—";
 
@@ -43,7 +51,29 @@ function Confirm() {
           <Link to="/book/time"><ChevronLeft className="mr-1 h-5 w-5" aria-hidden /> Back</Link>
         </Button>
         <Button
-          onClick={() => navigate({ to: "/book/success" })}
+          onClick={async () => {
+            if (!user || !draft.department || !draft.date || !draft.time) {
+              toast.error("Please complete all booking steps first.");
+              return;
+            }
+            const { error } = await supabase.from("appointments").insert({
+              user_id: user.id,
+              department_id: draft.department.id,
+              department_label: draft.department.label,
+              appointment_date: draft.date.slice(0, 10),
+              appointment_time: draft.time,
+              doctor: draft.doctor ?? "Dr. Janssens",
+              location: draft.location ?? "ZAS Cadix, Floor 3, Room 312",
+              preparation_needed: draft.preparationNeeded ?? true,
+            });
+            if (error) {
+              toast.error(error.message);
+              return;
+            }
+            recordActivity("/book/confirm", "Confirmed appointment");
+            reset();
+            navigate({ to: "/book/success" });
+          }}
           size="lg"
           className="h-16 rounded-2xl px-8 text-lg"
         >

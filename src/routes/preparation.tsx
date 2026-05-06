@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Volume2, Coffee, Droplet, IdCard, ChevronLeft, AlertTriangle, Check } from "lucide-react";
 import { usePreferences } from "@/lib/preferences";
+import { usePortalState } from "@/lib/portal-state";
+import { requireAuth } from "@/lib/auth-guards";
 
 interface Item { id: string; title: string; explain: string; icon: React.ReactNode }
 
@@ -14,6 +15,7 @@ const ITEMS: Item[] = [
 ];
 
 export const Route = createFileRoute("/preparation")({
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Preparation steps — ZAS Patient Portal" },
@@ -25,14 +27,15 @@ export const Route = createFileRoute("/preparation")({
 
 function Preparation() {
   const { speak } = usePreferences();
-  const [done, setDone] = useState<Record<string, boolean>>({ fast: true });
+  const { checklistDone: done, setChecklistDone, recordActivity } = usePortalState();
   const total = ITEMS.length;
   const completed = Object.values(done).filter(Boolean).length;
   const remaining = total - completed;
   const pct = (completed / total) * 100;
 
   function toggle(id: string) {
-    setDone((d) => ({ ...d, [id]: !d[id] }));
+    setChecklistDone({ [id]: !done[id] });
+    recordActivity("/preparation", `${done[id] ? "Unchecked" : "Completed"} preparation step ${id}`);
   }
 
   return (

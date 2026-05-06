@@ -1,14 +1,5 @@
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
-
-export type Lang = "en" | "nl" | "fr";
-
-interface Prefs {
-  lang: Lang;
-  largeText: boolean;
-  highContrast: boolean;
-  voiceAutoRead: boolean;
-  simpleMode: boolean;
-}
+import { createContext, useCallback, useContext, useEffect, type ReactNode } from "react";
+import { usePortalState, type Lang, type Prefs } from "@/lib/portal-state";
 
 interface Ctx extends Prefs {
   set: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void;
@@ -16,49 +7,38 @@ interface Ctx extends Prefs {
   stopSpeaking: () => void;
 }
 
-const defaultPrefs: Prefs = {
-  lang: "en",
-  largeText: false,
-  highContrast: false,
-  voiceAutoRead: false,
-  simpleMode: false,
-};
-
 const PreferencesContext = createContext<Ctx | null>(null);
 
+const VOICE_LANG: Record<Lang, string> = {
+  en: "en-US",
+  nl: "nl-NL",
+  sw: "sw-KE",
+  de: "de-DE",
+};
+
 export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const [prefs, setPrefs] = useState<Prefs>(defaultPrefs);
+  const { preferences, setPreferences } = usePortalState();
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("zas-prefs");
-      if (raw) setPrefs({ ...defaultPrefs, ...JSON.parse(raw) });
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("zas-prefs", JSON.stringify(prefs));
-    } catch {}
     const root = document.documentElement;
-    root.classList.toggle("hc", prefs.highContrast);
-    root.classList.toggle("lt", prefs.largeText);
-    root.lang = prefs.lang;
-  }, [prefs]);
+    root.classList.toggle("hc", preferences.highContrast);
+    root.classList.toggle("lt", preferences.largeText);
+    root.lang = preferences.lang;
+  }, [preferences]);
 
   const set = useCallback(<K extends keyof Prefs>(k: K, v: Prefs[K]) => {
-    setPrefs((p) => ({ ...p, [k]: v }));
-  }, []);
+    setPreferences({ [k]: v } as Partial<Prefs>);
+  }, [setPreferences]);
 
   const speak = useCallback((text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.95;
+    u.rate = 0.9;
     u.pitch = 1;
-    u.lang = prefs.lang === "nl" ? "nl-NL" : prefs.lang === "fr" ? "fr-FR" : "en-US";
+    u.lang = VOICE_LANG[preferences.lang];
     window.speechSynthesis.speak(u);
-  }, [prefs.lang]);
+  }, [preferences.lang]);
 
   const stopSpeaking = useCallback(() => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -67,7 +47,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PreferencesContext.Provider value={{ ...prefs, set, speak, stopSpeaking }}>
+    <PreferencesContext.Provider value={{ ...preferences, set, speak, stopSpeaking }}>
       {children}
     </PreferencesContext.Provider>
   );
@@ -78,3 +58,5 @@ export function usePreferences() {
   if (!ctx) throw new Error("usePreferences must be inside PreferencesProvider");
   return ctx;
 }
+
+export type { Lang };

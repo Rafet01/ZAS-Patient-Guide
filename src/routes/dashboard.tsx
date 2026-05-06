@@ -2,8 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { CalendarDays, ClipboardCheck, Bell, Phone, UserPlus, ChevronRight } from "lucide-react";
+import { requireAuth } from "@/lib/auth-guards";
 
 export const Route = createFileRoute("/dashboard")({
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Your home — ZAS Patient Portal" },

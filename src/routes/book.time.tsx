@@ -4,10 +4,12 @@ import { PageShell, StepIndicator } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { useBooking } from "@/lib/booking";
+import { requireAuth } from "@/lib/auth-guards";
 
 const SLOTS = ["09:00", "09:30", "10:00", "10:30", "11:15", "13:30", "14:00", "15:15", "16:00"];
 
 export const Route = createFileRoute("/book/time")({
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Choose a time — Book appointment" },

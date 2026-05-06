@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Phone, MessageCircle, Users, ChevronLeft, Mail, Send } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { requireAuth } from "@/lib/auth-guards";
 
 export const Route = createFileRoute("/help")({
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Help & support — ZAS Patient Portal" },

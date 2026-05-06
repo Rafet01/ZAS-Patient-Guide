@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
+import { requireAuth } from "@/lib/auth-guards";
 import { CalendarPlus, MessageSquare, Printer, CheckCircle2, ClipboardCheck } from "lucide-react";
 
 export const Route = createFileRoute("/book/success")({
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Appointment confirmed — ZAS Patient Portal" },
